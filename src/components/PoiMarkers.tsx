@@ -1,6 +1,7 @@
 import { type Marker, MarkerClusterer } from "@googlemaps/markerclusterer";
 import { AdvancedMarker, Circle, Pin, useMap } from "@vis.gl/react-google-maps";
 import { useState, useRef, useCallback, useEffect } from "react";
+import { MarkerWithInfoWindow } from "./MarkerWithInfoWindow";
 
 type Poi = { key: string; location: google.maps.LatLngLiteral };
 
@@ -59,17 +60,21 @@ const PoiMarkers = (props: { pois: Poi[] }) => {
         fillColor={"#3b82f6"}
         fillOpacity={0.3}
       />
-      {props.pois.map((poi: Poi) => (
-        <AdvancedMarker
-          key={poi.key}
-          position={poi.location}
-          ref={(marker) => setMarkerRef(marker, poi.key)}
-          clickable={true}
-          onClick={handleClick}
-        >
-          <Pin background={"tomato"} glyphColor={"#000"} borderColor={"#000"} />
-        </AdvancedMarker>
-      ))}
+      {props.pois.map((poi: Poi, idx) =>
+        idx % 2 ? (
+          <AdvancedMarker
+            key={poi.key}
+            position={poi.location}
+            ref={(marker) => setMarkerRef(marker, poi.key)}
+            clickable={true}
+            onClick={handleClick}
+          >
+            <Pin background={"tomato"} glyphColor={"#000"} borderColor={"#000"} />
+          </AdvancedMarker>
+        ) : (
+          <MarkerWithInfoWindow key={poi.key} position={poi.location} />
+        ),
+      )}
     </>
   );
 };

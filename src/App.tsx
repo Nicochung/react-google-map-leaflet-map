@@ -1,13 +1,6 @@
-import {
-  APIProvider,
-  ControlPosition,
-  Map,
-  type MapCameraChangedEvent,
-  type MapCameraProps,
-} from "@vis.gl/react-google-maps";
+import { APIProvider, ControlPosition, Map } from "@vis.gl/react-google-maps";
 import { PoiMarkers, type Poi } from "./components/PoiMarkers";
-import { CustomZoomControl } from "./components/CustomZoomControl";
-import { useCallback, useState } from "react";
+
 import { CustomCenterControl } from "./components/CustomCenterControl";
 
 const locations: Poi[] = [
@@ -28,23 +21,7 @@ const locations: Poi[] = [
   { key: "barangaroo", location: { lat: -33.8605523, lng: 151.1972205 } },
 ];
 
-const INITIAL_CAMERA_STATE = {
-  center: {
-    lat: -33.860664,
-    lng: 151.208138,
-  },
-  zoom: 13,
-};
-
 const App = () => {
-  const [cameraState, setCameraState] = useState<MapCameraProps>(INITIAL_CAMERA_STATE);
-
-  const [zoom, setZoom] = useState(13);
-
-  const [center, setCenter] = useState({ lat: -33.860664, lng: 151.208138 });
-  const handleCameraChange = useCallback((ev: MapCameraChangedEvent) => {
-    setCameraState(ev.detail);
-  }, []);
   return (
     <APIProvider apiKey={import.meta.env.VITE_GOOGLE_MAP_API_KEY} onLoad={() => console.log("Maps API has loaded.")}>
       <Map
