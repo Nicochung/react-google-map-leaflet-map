@@ -1,6 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import "leaflet/dist/leaflet.css";
-import { MapContainer, Marker, Popup, TileLayer, useMapEvents } from "react-leaflet";
+import "react-leaflet-cluster/dist/assets/MarkerCluster.css";
+import "react-leaflet-cluster/dist/assets/MarkerCluster.Default.css";
+import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
+import MarkerClusterGroup from "react-leaflet-cluster";
 
 import { LeafletContextMenu } from "./components/ContextMenu";
 import { PoiMarkers, type Poi } from "./components/PoiMarkers";
@@ -47,17 +50,14 @@ const App = () => {
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        {locations.map(({ key, location }) => (
-          <Marker position={location} key={key}>
-            <Popup>A pretty CSS3 popup. {key}</Popup>
-          </Marker>
-        ))}
+        <MarkerClusterGroup chunkedLoading>
+          {locations.map(({ key, location }) => (
+            <Marker position={location} key={key}>
+              <Popup>A pretty CSS3 popup. {key}</Popup>
+            </Marker>
+          ))}
+        </MarkerClusterGroup>
 
-        <Marker position={{ lat: -33.860664, lng: 151.208138 }}>
-          <Popup>
-            A pretty CSS3 popup. <br /> Easily customizable.
-          </Popup>
-        </Marker>
         <LeafletContextMenu
           onAddMarkerClick={(location) =>
             setLocations((prev) => [
