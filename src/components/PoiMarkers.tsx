@@ -1,82 +1,62 @@
-import { type Marker, MarkerClusterer } from "@googlemaps/markerclusterer";
-import { AdvancedMarker, Circle, Pin, useMap } from "@vis.gl/react-google-maps";
-import { useState, useRef, useCallback, useEffect } from "react";
-import { MarkerWithInfoWindow } from "./MarkerWithInfoWindow";
+import { useEffect, useRef } from "react";
+import L from "leaflet";
 
-type Poi = { key: string; location: google.maps.LatLngLiteral };
+type Poi = { key: string; location: { lat: number; lng: number } };
 
-const PoiMarkers = (props: { pois: Poi[] }) => {
-  const map = useMap();
-  const [markers, setMarkers] = useState<{ [key: string]: Marker }>({});
-  const clusterer = useRef<MarkerClusterer | null>(null);
-  const [circleCenter, setCircleCenter] = useState<google.maps.LatLng | null>(null);
-  const handleClick = useCallback(
-    (ev: google.maps.MapMouseEvent) => {
-      if (!map) return;
-      if (!ev.latLng) return;
-      console.log("marker clicked: ", ev.latLng.toString());
-      map.panTo(ev.latLng);
-      setCircleCenter(ev.latLng);
-    },
-    [map],
-  );
-  // Initialize MarkerClusterer, if the map has changed
+const defaultIcon = L.divIcon({
+  html: '<div style="background:tomato;width:24px;height:24px;border-radius:50%;border:2px solid black;"></div>',
+  className: "",
+  iconSize: [24, 24],
+  iconAnchor: [12, 12],
+});
+
+const PoiMarkers = (props: { pois: Poi[]; map: L.Map }) => {
+  const markersRef = useRef<Map<string, L.Marker>>(new Map());
+  const circleRef = useRef<L.Circle | null>(null);
+
   useEffect(() => {
-    if (!map) return;
-    if (!clusterer.current) {
-      clusterer.current = new MarkerClusterer({ map });
-    }
-  }, [map]);
+    const markers = markersRef.current;
 
-  // Update markers, if the markers array has changed
-  useEffect(() => {
-    clusterer.current?.clearMarkers();
-    clusterer.current?.addMarkers(Object.values(markers));
-  }, [markers]);
+    props.pois.forEach((poi, idx) => {
+      if (markers.has(poi.key)) return;
 
-  const setMarkerRef = (marker: Marker | null, key: string) => {
-    if (marker && markers[key]) return;
-    if (!marker && !markers[key]) return;
-
-    setMarkers((prev) => {
-      if (marker) {
-        return { ...prev, [key]: marker };
+      let marker: L.Marker;
+      if (idx % 2 === 0) {
+        marker = L.marker(poi.location).addTo(props.map);
+        marker.bindPopup(
+          '<div>This is an example for a marker with a popup.</div>',
+          { maxWidth: 200 }
+        );
       } else {
-        const newMarkers = { ...prev };
-        delete newMarkers[key];
-        return newMarkers;
+        marker = L.marker(poi.location, { icon: defaultIcon }).addTo(props.map);
+        marker.on("click", () => {
+          props.map.panTo(poi.location);
+          if (circleRef.current) {
+            circleRef.current.setLatLng(poi.location);
+          } else {
+            circleRef.current = L.circle(poi.location, {
+              radius: 800,
+              color: "#0c4cb3",
+              fillColor: "#3b82f6",
+              fillOpacity: 0.3,
+              weight: 3,
+            }).addTo(props.map);
+          }
+        });
+      }
+      markers.set(poi.key, marker);
+    });
+
+    const currentKeys = new Set(props.pois.map((p) => p.key));
+    markers.forEach((marker, key) => {
+      if (!currentKeys.has(key)) {
+        marker.remove();
+        markers.delete(key);
       }
     });
-  };
+  }, [props.pois, props.map]);
 
-  return (
-    <>
-      <Circle
-        radius={800}
-        center={circleCenter}
-        strokeColor={"#0c4cb3"}
-        strokeOpacity={1}
-        strokeWeight={3}
-        fillColor={"#3b82f6"}
-        fillOpacity={0.3}
-      />
-      {props.pois.map((poi: Poi, idx) =>
-        idx % 2 ? (
-          <AdvancedMarker
-            key={poi.key}
-            position={poi.location}
-            ref={(marker) => setMarkerRef(marker, poi.key)}
-            clickable={true}
-            onClick={handleClick}
-          >
-            <Pin background={"tomato"} glyphColor={"#000"} borderColor={"#000"} />
-          </AdvancedMarker>
-        ) : (
-          <MarkerWithInfoWindow key={poi.key} position={poi.location} />
-        ),
-      )}
-    </>
-  );
+  return null;
 };
 
 export type { Poi };
