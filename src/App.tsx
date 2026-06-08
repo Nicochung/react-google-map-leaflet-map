@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
-import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { MapContainer, Marker, Popup, TileLayer, useMapEvents } from "react-leaflet";
+
+import { LeafletContextMenu } from "./components/ContextMenu";
 import { PoiMarkers, type Poi } from "./components/PoiMarkers";
 import { CustomCenterControl } from "./components/CustomCenterControl";
 
 const App = () => {
   const [map, setMap] = useState<L.Map | null>(null);
-  const [showContextMenu, setShowContextMenu] = useState(false);
-  const [contextMenuPosition, setContextMenuPosition] = useState({ x: 0, y: 0, lng: 0, lat: 0 });
+
   const [locations, setLocations] = useState<Poi[]>([
     { key: "operaHouse", location: { lat: -33.8567844, lng: 151.213108 } },
     { key: "tarongaZoo", location: { lat: -33.8472767, lng: 151.2188164 } },
@@ -26,66 +27,50 @@ const App = () => {
     { key: "barangaroo", location: { lat: -33.8605523, lng: 151.1972205 } },
   ]);
 
-  useEffect(() => {
-    const mapInstance = L.map("map", {
-      center: { lat: -33.860664, lng: 151.208138 } as L.LatLngExpression,
-      zoom: 13,
-      zoomControl: true,
-    });
-
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    }).addTo(mapInstance);
-
-    mapInstance.on("contextmenu", (ev: L.LeafletMouseEvent) => {
-      setShowContextMenu(true);
-      const { lat, lng } = ev.latlng;
-      const containerPoint = mapInstance.latLngToContainerPoint(ev.latlng);
-      setContextMenuPosition({ x: containerPoint.x, y: containerPoint.y, lat, lng });
-    });
-
-    setMap(mapInstance);
-
-    return () => {
-      mapInstance.remove();
-      setMap(null);
-    };
-  }, []);
-
   return (
     <div style={{ width: "100vw", height: "100vh", position: "relative" }}>
-      <div id="map" style={{ width: "100%", height: "100%" }} />
-      {showContextMenu && (
-        <div
-          style={{
-            position: "absolute",
-            top: contextMenuPosition.y,
-            left: contextMenuPosition.x,
-            background: "tomato",
-            padding: 16,
-            zIndex: 1000,
+      {/* <div id="map" style={{ width: "100%", height: "100%" }} /> */}
+
+      <MapContainer
+        center={{ lat: -33.860664, lng: 151.208138 }}
+        zoom={13}
+        scrollWheelZoom={false}
+        style={{ width: "100%", height: "100%" }}
+        ref={setMap}
+      >
+        <TileLayer
+          eventHandlers={{
+            contextmenu: (e) => {
+              console.log("onTileContext", e);
+            },
           }}
-        >
-          CONTEXT MENU
-          <button
-            type="button"
-            onClick={() =>
-              setLocations((prev) => [
-                ...prev,
-                {
-                  key: `KEY-${prev.length}`,
-                  location: { lat: contextMenuPosition.lat, lng: contextMenuPosition.lng },
-                },
-              ])
-            }
-          >
-            Add New Marker
-          </button>
-          <button type="button" onClick={() => setShowContextMenu(false)}>
-            CLOSE CONTEXT MENU
-          </button>
-        </div>
-      )}
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        />
+        {locations.map(({ key, location }) => (
+          <Marker position={location} key={key}>
+            <Popup>A pretty CSS3 popup. {key}</Popup>
+          </Marker>
+        ))}
+
+        <Marker position={{ lat: -33.860664, lng: 151.208138 }}>
+          <Popup>
+            A pretty CSS3 popup. <br /> Easily customizable.
+          </Popup>
+        </Marker>
+        <LeafletContextMenu
+          onAddMarkerClick={(location) =>
+            setLocations((prev) => [
+              ...prev,
+              {
+                key: `KEY-${prev.length}`,
+                location,
+              },
+            ])
+          }
+        />
+      </MapContainer>
+
       {map && (
         <>
           <CustomCenterControl map={map} />
