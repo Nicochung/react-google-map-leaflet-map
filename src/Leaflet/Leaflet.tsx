@@ -6,7 +6,7 @@ import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
 import MarkerClusterGroup from "react-leaflet-cluster";
 
 import { LeafletContextMenu } from "./ContextMenu";
-import { PoiMarkers, type Poi } from "./PoiMarkers";
+import { type Poi } from "./PoiMarkers";
 import { CustomCenterControl } from "./CustomCenterControl";
 
 import { center, zoom, mockLocations } from "../mockData";

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Leaflet } from "./Leaflet/Leaflet";
+import { GoogleMap } from "./GoogleMap/GoogleMap";
 
 const App = () => {
   const [source, setSource] = useState<"googleMap" | "leaflet">("leaflet");
@@ -15,7 +16,7 @@ const App = () => {
         </button>
       </div>
       <div style={{ flex: "1" }}>
-        {source === "googleMap" && <div>GOOGLE MAP</div>}
+        {source === "googleMap" && <GoogleMap />}
         {source === "leaflet" && <Leaflet />}
       </div>
     </div>
