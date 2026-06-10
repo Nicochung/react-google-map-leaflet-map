@@ -1,73 +1,77 @@
-# React + TypeScript + Vite
+# Google Maps API Playground
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React + TypeScript playground for comparing and experimenting with **Google Maps** and **Leaflet** (OpenStreetMap) map libraries side-by-side.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Toggle between **Google Maps** (via `@vis.gl/react-google-maps`) and **Leaflet** (via `react-leaflet`) map renderers
+- Mock POI markers with marker clustering (Leaflet) and custom markers (Google Maps)
+- Context menu to add new markers on right-click
+- Custom center and zoom controls
+- All based in **Hong Kong** with sample locations (Tsim Sha Tsui, Tai Kok Tsui, North Point, etc.)
 
-## React Compiler
+## Getting Started
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Clone the repo and install dependencies:
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+2. Copy the environment sample file and add your Google Maps API key:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```bash
+cp .env.sample .env
+```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+3. Get an API key from [Google Cloud Console](https://developers.google.com/maps/documentation/javascript/get-api-key) and add it to `.env`:
+
+```
+VITE_GOOGLE_MAP_API_KEY=your_api_key_here
+```
+
+4. Start the dev server:
+
+```bash
+npm run dev
+```
+
+## Available Scripts
+
+| Command           | Description                     |
+| ----------------- | ------------------------------- |
+| `npm run dev`     | Start Vite dev server           |
+| `npm run build`   | Type-check and build for production |
+| `npm run lint`    | Run ESLint                      |
+| `npm run preview` | Preview production build        |
+
+## Tech Stack
+
+- [React 19](https://react.dev/)
+- [TypeScript](https://www.typescriptlang.org/)
+- [Vite](https://vitejs.dev/)
+- [@vis.gl/react-google-maps](https://visgl.github.io/react-google-maps/) – Google Maps React wrapper
+- [react-leaflet](https://react-leaflet.js.org/) – Leaflet React wrapper
+- [react-leaflet-cluster](https://www.npmjs.com/package/react-leaflet-cluster) – Marker clustering for Leaflet
+
+## Project Structure
+
+```
+src/
+├── App.tsx                      # Root component with map toggle
+├── GoogleMap/                   # Google Maps implementation
+│   ├── GoogleMap.tsx
+│   ├── PoiMarkers.tsx
+│   ├── MarkerWithInfoWindow.tsx
+│   ├── CustomZoomControl.tsx
+│   ├── CustomCenterControl.tsx
+│   └── ContextMenu.tsx
+├── Leaflet/                     # Leaflet implementation
+│   ├── Leaflet.tsx
+│   ├── PoiMarkers.tsx
+│   ├── CustomCenterControl.tsx
+│   └── ContextMenu.tsx
+├── mockData.ts                  # Shared mock locations and config
+├── main.tsx
+└── index.css
 ```
