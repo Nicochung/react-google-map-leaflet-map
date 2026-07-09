@@ -45,7 +45,7 @@ const CustomCenterControl = ({ controlPosition }: CustomCenterControlProps) => {
         <button
           type="button"
           onClick={() => {
-            map.panTo(center);
+            map?.panTo(center);
           }}
         >
           Pan To CENTER

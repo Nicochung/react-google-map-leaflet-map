@@ -11,7 +11,8 @@ const LeafletContextMenu: React.FC<LeafletContextMenuProps> = ({ onAddMarker, co
   const [showContextMenu, setShowContextMenu] = useState(false);
   const [contextMenuPosition, setContextMenuPosition] = useState({ x: 0, y: 0, lng: 0, lat: 0 });
 
-  const map = useMapEvents({
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  useMapEvents({
     contextmenu: (e) => {
       setShowContextMenu(true);
       setContextMenuPosition({ ...e.containerPoint, ...e.latlng });

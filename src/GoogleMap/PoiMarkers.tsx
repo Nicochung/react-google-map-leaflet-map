@@ -9,7 +9,7 @@ const PoiMarkers = (props: { pois: Poi[] }) => {
   const map = useMap();
   const [markers, setMarkers] = useState<{ [key: string]: Marker }>({});
   const clusterer = useRef<MarkerClusterer | null>(null);
-  const [circleCenter, setCircleCenter] = useState<google.maps.LatLng | null>(null);
+  const [circleCenter, setCircleCenter] = useState<google.maps.LatLng>();
   const handleClick = useCallback(
     (ev: google.maps.MapMouseEvent) => {
       if (!map) return;

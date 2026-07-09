@@ -11,7 +11,7 @@ const GoogleMapContextMenu: React.FC<GoogleMapContextMenuProps> = ({ onAddMarker
   const [showContextMenu, setShowContextMenu] = useState(false);
   const [contextMenuPosition, setContextMenuPosition] = useState({ x: 0, y: 0, lng: 0, lat: 0 });
 
-  const map = useMapEvents({
+  useMapEvents({
     contextmenu: (e) => {
       setShowContextMenu(true);
       setContextMenuPosition({ ...e.containerPoint, ...e.latlng });

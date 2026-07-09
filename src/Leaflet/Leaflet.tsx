@@ -12,7 +12,8 @@ import { CustomCenterControl } from "./CustomCenterControl";
 import { center, zoom, mockLocations } from "../mockData";
 
 const Leaflet = () => {
-  const [map, setMap] = useState<L.Map | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [_, setMap] = useState<L.Map | null>(null);
 
   const [locations, setLocations] = useState<Poi[]>(mockLocations);
   const containerRef = useRef<HTMLDivElement>(null);
