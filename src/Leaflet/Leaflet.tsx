@@ -11,6 +11,21 @@ import { CustomCenterControl } from "./CustomCenterControl";
 
 import { center, zoom, mockLocations } from "../mockData";
 
+import L from "leaflet";
+import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
+import markerIcon from "leaflet/dist/images/marker-icon.png";
+import markerShadow from "leaflet/dist/images/marker-shadow.png";
+
+// Delete the broken default options
+// delete L.Icon.Default.prototype._getIconUrl;
+
+// Merge the newly imported, Vite-processed asset URLs
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: markerIcon2x,
+  iconUrl: markerIcon,
+  shadowUrl: markerShadow,
+});
+
 const Leaflet = () => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [_, setMap] = useState<L.Map | null>(null);

@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { AdvancedMarker, InfoWindow, Pin, useAdvancedMarkerRef } from "@vis.gl/react-google-maps";
+import type { LatLng } from "./PoiMarkers";
 
 type MarkerWithInfoWindowProps = {
-  position: google.maps.LatLngLiteral;
+  position: LatLng;
 };
 
 const MarkerWithInfoWindow: React.FC<MarkerWithInfoWindowProps> = ({ position }) => {

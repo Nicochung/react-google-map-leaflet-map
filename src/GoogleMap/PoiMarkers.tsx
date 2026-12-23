@@ -1,22 +1,28 @@
 import { type Marker, MarkerClusterer } from "@googlemaps/markerclusterer";
-import { AdvancedMarker, Circle, Pin, useMap } from "@vis.gl/react-google-maps";
+import { AdvancedMarker, Circle, Pin, useMap, type AdvancedMarkerProps } from "@vis.gl/react-google-maps";
 import { useState, useRef, useCallback, useEffect } from "react";
 import { MarkerWithInfoWindow } from "./MarkerWithInfoWindow";
 
-type Poi = { key: string; location: google.maps.LatLngLiteral };
+type LatLng =
+  | google.maps.LatLng
+  | google.maps.LatLngLiteral
+  | google.maps.LatLngAltitude
+  | google.maps.LatLngAltitudeLiteral;
+
+type Poi = { key: string; location: LatLng };
 
 const PoiMarkers = (props: { pois: Poi[] }) => {
   const map = useMap();
   const [markers, setMarkers] = useState<{ [key: string]: Marker }>({});
   const clusterer = useRef<MarkerClusterer | null>(null);
-  const [circleCenter, setCircleCenter] = useState<google.maps.LatLng>();
+  const [circleCenter, setCircleCenter] = useState<LatLng>();
   const handleClick = useCallback(
-    (ev: google.maps.MapMouseEvent) => {
+    (ev: google.maps.marker.AdvancedMarkerClickEvent) => {
       if (!map) return;
-      if (!ev.latLng) return;
-      console.log("marker clicked: ", ev.latLng.toString());
-      map.panTo(ev.latLng);
-      setCircleCenter(ev.latLng);
+      const latLng = (ev.target as AdvancedMarkerProps)?.position;
+      if (!latLng) return;
+      map.panTo(latLng);
+      setCircleCenter(latLng);
     },
     [map],
   );
@@ -79,5 +85,5 @@ const PoiMarkers = (props: { pois: Poi[] }) => {
   );
 };
 
-export type { Poi };
+export type { Poi, LatLng };
 export { PoiMarkers };
